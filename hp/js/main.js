@@ -56,8 +56,8 @@
 
   // Contact form: show sending state
   var form = document.querySelector('.form');
-  if (form && /[?&]sent=1/.test(location.search)) {
-    // Shown after FormSubmit redirects back: replace the form with a thank-you note
+  function showThanks() {
+    // Replace the form with a thank-you note
     var thanks = {
       ja: 'お問い合わせありがとうございます。内容を確認のうえ、担当者よりご連絡いたします。',
       en: 'Thank you for your message. We will get back to you shortly.',
@@ -70,12 +70,26 @@
     form.replaceWith(note);
     form = null;
   }
+  if (form && /[?&]sent=1/.test(location.search)) showThanks();
   if (form) {
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (e) {
       var btn = form.querySelector('button[type="submit"]');
       var label = { ja: '送信中...', en: 'Sending...', zh: '发送中...', ko: '전송 중...' };
       btn.textContent = label[document.documentElement.lang] || label.ja;
       btn.disabled = true;
+      if (!window.fetch || !window.FormData) return;
+      // Send via FormSubmit's AJAX endpoint: the plain POST is rejected when the
+      // browser (privacy settings or extensions) strips the Referer header.
+      e.preventDefault();
+      var f = form;
+      fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(f)
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (String(d.success) === 'true') showThanks();
+        else f.submit();
+      }).catch(function () { f.submit(); });
     });
   }
 })();
