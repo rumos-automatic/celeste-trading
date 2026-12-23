@@ -331,3 +331,6 @@ ul { list-style: none; }
   .logo-sub { display: none; }
   .nav { gap: 12px; }
 }
+
+/* Thank-you note shown after the contact form is sent */
+.form-thanks { padding: 48px 0; font-size: 15px; line-height: 2; letter-spacing: .05em; }

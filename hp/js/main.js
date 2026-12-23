@@ -56,6 +56,20 @@
 
   // Contact form: show sending state
   var form = document.querySelector('.form');
+  if (form && /[?&]sent=1/.test(location.search)) {
+    // Shown after FormSubmit redirects back: replace the form with a thank-you note
+    var thanks = {
+      ja: 'お問い合わせありがとうございます。内容を確認のうえ、担当者よりご連絡いたします。',
+      en: 'Thank you for your message. We will get back to you shortly.',
+      zh: '感谢您的咨询。我们确认内容后会尽快与您联系。',
+      ko: '문의해 주셔서 감사합니다. 내용을 확인한 후 담당자가 연락드리겠습니다.'
+    };
+    var note = document.createElement('p');
+    note.className = 'form-thanks';
+    note.textContent = thanks[document.documentElement.lang] || thanks.ja;
+    form.replaceWith(note);
+    form = null;
+  }
   if (form) {
     form.addEventListener('submit', function () {
       var btn = form.querySelector('button[type="submit"]');
